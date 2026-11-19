@@ -82,7 +82,10 @@ const WORKSPACE = 'ws-1' as WorkspaceId
 
 /** The Web host's Workspace registry, reduced to the lookup the dashboard Remote reads. */
 class Workspaces extends Service {
-  constructor(ctx: Context, private readonly path: string) {
+  /** Repository path the single Workspace resolves to; set before the dashboard Remote mounts. */
+  path = ''
+
+  constructor(ctx: Context) {
     super(ctx, 'workspaceRegistry')
   }
 
@@ -138,7 +141,9 @@ describe('architecture profile bundle composition', () => {
     await ctx.plugin(SqliteSessionQueryEngine, { path: join(root, 'query.db') })
     // The Gateway is not under test; the dashboard Remote only needs its service key.
     ctx.provide('typert', {})
-    await ctx.plugin((inner: Context) => { new Workspaces(inner, repo) })
+    // Mount the class directly: a wrapper function carries no `static inject`.
+    await ctx.plugin(Workspaces)
+    ctx.workspaceRegistry.path = repo
     await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(join(root, 'cordis.yml')).href, patches: patch } })
     await ctx.loader.await()
     const unloaded = [...ctx.loader.entries()]

@@ -23,7 +23,7 @@ import { ArchitectureIcon } from './ArchitectureIcon.tsx'
 import { ArchitectModelField } from './SettingsView.tsx'
 import { ARCHITECTURE_NS, createArchitectModelForm, type ArchitectModelSettings } from './architect-model.ts'
 import { createDashboardSource } from './dashboard-source.ts'
-import { en, NS, zh, type ArchitectureKey } from './locales.ts'
+import { de, en, es, fr, ja, NS, pt, ru, zh, type ArchitectureKey } from './locales.ts'
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
   interface LocaleNamespaceMap {
@@ -77,7 +77,7 @@ function mainViewWorkspace(ctx: Context): WorkspaceId | undefined {
 }
 
 function registerUi(ctx: Context): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'client-ui-architecture: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'client-ui-architecture: dictionaries')
   const t = ctx.locale.bind(NS)
   const dashboard = createDashboardSource(ctx)
   ctx.effect(() => () => dashboard.dispose(), 'client-ui-architecture: dashboard stream')

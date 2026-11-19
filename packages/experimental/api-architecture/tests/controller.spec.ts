@@ -32,7 +32,10 @@ const WORKSPACE = brandString<WorkspaceId>('ws-1')
 
 /** A registry holding one Workspace at `path`; the controller reads only `get`. */
 class Workspaces extends Service {
-  constructor(ctx: Context, private readonly path: string) {
+  /** Repository path the single Workspace resolves to; set before the controller mounts. */
+  path = ''
+
+  constructor(ctx: Context) {
     super(ctx, 'workspaceRegistry')
   }
 
@@ -58,8 +61,11 @@ async function boot(): Promise<{ ctx: Context; api: ArchitectureController; repo
   await ctx.plugin(ArchitectureService, { mainBranch: 'main' })
   // The controller only needs the service to exist; the Gateway is not under test.
   ctx.provide('typert', {})
-  await ctx.plugin((inner: Context) => { new Workspaces(inner, repo) })
-  await ctx.plugin((inner: Context) => { new ArchitectureController(inner) })
+  // Mount the classes directly: a wrapper function carries no `static inject`, so the
+  // controller's declared dependencies would not resolve.
+  await ctx.plugin(Workspaces)
+  ctx.workspaceRegistry.path = repo
+  await ctx.plugin(ArchitectureController)
   return { ctx, api: ctx.architectureController, repo }
 }
 
