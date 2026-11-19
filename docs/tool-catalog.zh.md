@@ -51,6 +51,7 @@
 | `@deepseek-ai/dsh-tool-jobs` | `job_kill`、`job_list`、`job_output` | `ctx.tools`、`ctx.jobs`、`ctx.systemPrompt` | `tool/call`、`tool/result`、`user/message via agent.inject() for background completion notices` | - | 与任务种类无关的后台任务控制器：后台 bash 命令与 PTY 发送 都通过相同的 3 个工具读取、列出和终止。加载该插件会挂接控制器，从而启用生产方的 `ctx.jobs.start()`。 |
 | `@deepseek-ai/dsh-tool-agent-team` | `team_task_create`, `team_task_get`, `team_task_list`, `team_task_update` | `ctx.tools`, `ctx.systemPrompt`, `ctx.agentTeams`, `ctx.subagents`, `an exact live Team member Agent` | `tool/call`, `team/task`, `tool/result` | - | 四个任务板工具共享 subagent 树的根 Session。在根 Session 开启 Team 模式，会在标准 subagent 委派和控制工具之外增加任务板指导。标准 subagent 控制工具提供必需身份，不受 Team 模式影响；其结果汇报要求仅在 Team 模式关闭时出现。 |
 | `@deepseek-ai/dsh-tool-todo` | `todo_write` | `ctx.tools`、`owning Agent session` | `tool/call`、`todo/write`、`tool/result` | - | todo_write 是会话所有的状态；UI 将最新的 todo/write 事件渲染为检查清单。`allowParallelInProgress` 是没有默认值的必填项，因此本目录明确选择 `true`，对应描述允许同时存在多个 `in_progress` 项。选择 `false` 的部署会获得同一工具，但描述会要求只能有 1 个活动任务。 |
+| `@deepseek-ai/dsh-experimental-tool-architecture` | `consult_architect`, `appeal_ruling`, `architecture_index`, `architecture_read`, `architecture_edit` | `ctx.tools`, `ctx.systemPrompt`, `ctx.architecture`, `a calling Agent` | `tool/call`, `architecture/consultation`, `architecture Ruling records`, `architecture sources (architect edits)`, `tool/result` | - | 仅限显式实验性组合。工作会话获得 consult_architect 与 appeal_ruling；架构师预设获得索引、读取与编辑工具。裁定只通过声明主分支上已提交的引用生效。 |
 | `@deepseek-ai/dsh-experimental-tool-worktree` | `enter_worktree`, `exit_worktree` | `ctx.tools`, `ctx.worktrees`, `a calling Agent` | `tool/call`, `Git branch and checkout`, `workspace-root/change`, `tool/result` | - | 在 Web 和 Desktop 上通过变更请求与工作树组合包启用；其他 profile 可以选择独立组合包。`enter_worktree` 把 Session 移入名称在它所在检出的池中选中的工作树，没有同名工作树时在现有写权限下从固定的本地提交创建新分支与检出目录。`exit_worktree` 把 Session 送回它来自的检出目录；分支与检出目录保留。 |
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`、`ctx.workflowEngine`、`ctx.systemPrompt`、`a calling Agent (exec.agent parents the script children)` | `tool/call`、`tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-workspace-dependencies` | `load_workspace_dependencies` | `ctx.tools` | `tool/call`, `tool/result` | - | - |
@@ -2650,6 +2651,150 @@ subagent_oar 工具在为外部提供方配置的别名之间选择。本目录�
 来源：[`packages/todo/tool-todo/src/index.ts`](../packages/todo/tool-todo/src/index.ts)
 
 todo_write 是会话所有的状态；UI 将最新的 todo/write 事件渲染为检查清单。`allowParallelInProgress` 是没有默认值的必填项，因此本目录明确选择 `true`，对应描述允许同时存在多个 `in_progress` 项。选择 `false` 的部署会获得同一工具，但描述会要求只能有 1 个活动任务。
+
+<a id="deepseek-aidsh-experimental-tool-architecture"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-architecture`
+
+### `appeal_ruling`
+
+当你掌握具体证据、证明 consult_architect 给出的某条约束不适用于本次改动时，对该裁定提出申诉。由用户裁决；你会收到裁决结果消息。在此之前该裁定仍然具有约束力。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "rulingId": {
+      "type": "string",
+      "description": "The Ruling id from the consult_architect result."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Which constraint is wrong for this change, and why."
+    },
+    "evidence": {
+      "type": "array",
+      "description": "Paths, test names, error messages, or quotes that support the reason.",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "rulingId",
+    "reason"
+  ]
+}
+```
+
+来源：[`packages/experimental/tool-architecture/src/index.ts`](../packages/experimental/tool-architecture/src/index.ts)
+
+### `architecture_edit`
+
+在用户同意改动之后，写入架构来源、manifest 或本地架构目录下的文件。提供 anchor 时，从该章节的标题到最后一行替换该章节；content 需包含标题，并传入 architecture_read 返回的哈希，以便并发改动被拒绝。不提供 anchor 时，content 替换或创建整个文件。只在主工作树或 jj workspace 中写入，且可在任意分支上写入。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "Target path relative to the repository root."
+    },
+    "content": {
+      "type": "string",
+      "description": "New content of the section, including its heading, or of the whole file."
+    },
+    "anchor": {
+      "type": "string",
+      "description": "Section anchor to replace."
+    },
+    "expectedHash": {
+      "type": "string",
+      "description": "Hash of the section as you read it."
+    }
+  },
+  "required": [
+    "path",
+    "content"
+  ]
+}
+```
+
+来源：[`packages/experimental/tool-architecture/src/architect.ts`](../packages/experimental/tool-architecture/src/architect.ts)
+
+### `architecture_index`
+
+重建并列出本工作区的架构索引：每个来源文档，以及每个章节的引用、标题、标题层级、行号和内容哈希。工作区尚无 manifest 时返回 hasManifest false。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "Only list sections of this source path."
+    }
+  }
+}
+```
+
+来源：[`packages/experimental/tool-architecture/src/architect.ts`](../packages/experimental/tool-architecture/src/architect.ts)
+
+### `architecture_read`
+
+按引用读取一个架构章节，内容取自主工作树。请先调用 architecture_index；索引中必须包含该章节。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "cite": {
+      "type": "string",
+      "description": "Section citation as path#anchor, from architecture_index."
+    }
+  },
+  "required": [
+    "cite"
+  ]
+}
+```
+
+来源：[`packages/experimental/tool-architecture/src/architect.ts`](../packages/experimental/tool-architecture/src/architect.ts)
+
+### `consult_architect`
+
+就本工作区的设计问题询问架构 agent。返回一份裁定：引用已提交架构章节的约束性条款，以及不具约束力的未决问题。该调用可能需要数分钟。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "question": {
+      "type": "string",
+      "description": "The concrete design question, including the change you intend."
+    },
+    "scope": {
+      "type": "array",
+      "description": "Paths or component names the question concerns.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "continue": {
+      "type": "string",
+      "description": "Consultation id from an earlier consult_architect result, to ask that architect a follow-up; omit to start a new consultation."
+    }
+  },
+  "required": [
+    "question"
+  ]
+}
+```
+
+来源：[`packages/experimental/tool-architecture/src/index.ts`](../packages/experimental/tool-architecture/src/index.ts)
+
+仅限显式实验性组合。工作会话获得 consult_architect 与 appeal_ruling；架构师预设获得索引、读取与编辑工具。裁定只通过声明主分支上已提交的引用生效。
 
 <a id="deepseek-aidsh-experimental-tool-worktree"></a>
 

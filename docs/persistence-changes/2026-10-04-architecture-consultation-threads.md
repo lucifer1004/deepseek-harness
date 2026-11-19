@@ -27,24 +27,24 @@ id: 2026-10-04-architecture-consultation-threads
 baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
-    previous: "2026-10-13-user-rpc-principal"
-    after: "28a9e537f986c42705cbf3d4c8289a804a8d315746d02caf42e554c30d4e6c94"
+    previous: "2026-11-05-timeline-priority-notice"
+    after: "d870eb804593e3c51699de7578fee581e9e7baf1153d4d269afef5d091922013"
     decision: same-version
   - root: "event:architecture/consultation"
     previous: null
     after: "1afc132ab7b633cddd8444195792cc157648aa8374052701c13d6cecd0ef9d84"
     decision: same-version
   - root: "event:developer/message"
-    previous: "2026-10-13-user-rpc-principal"
-    after: "8be6c9ef42c7cd0f63012b866061173e759507d67fd1c95bdf2b4ef3f602878f"
+    previous: "2026-11-05-timeline-priority-notice"
+    after: "2003b4e68309f5f059fa58c0a7844a4f90e4c57d4414ffacf7d46ea7c909b663"
     decision: same-version
   - root: "event:session/title-llm-request"
-    previous: "2026-10-13-user-rpc-principal"
-    after: "b596f1cdae037035b9e53346ac0819179dfefada5116335cedd694cffba61bba"
+    previous: "2026-11-05-timeline-priority-notice"
+    after: "e7ae635addbf90747ac63900bc6f462788e77c1c1efae25af64212c184091248"
     decision: same-version
   - root: "event:user/message"
-    previous: "2026-10-13-user-rpc-principal"
-    after: "05ca4003b7ccb27ab703bee6e0219e71504ad830b2099db6e7963d3d101e8535"
+    previous: "2026-11-05-timeline-priority-notice"
+    after: "942df4ed32a54edd6816e0a87217c5bad2c850dc356011d30497f1a29f3f0864"
     decision: same-version
 ```
 
