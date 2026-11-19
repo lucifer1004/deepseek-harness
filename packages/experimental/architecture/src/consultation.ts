@@ -196,17 +196,17 @@ export async function runConsultation(run: ConsultationRun): Promise<Consultatio
     if (run.continuation === undefined) agent.session.append('architecture/consultation', { version: 1, route: routeOf(agentOptions) })
   }
   // A continuation resumes the same architect Session, still a hidden child of the calling worker.
-  const handle = run.continuation === undefined
-    ? await run.agents.create({
+  // The worker is the initiator of the architect's creation, so the architect inherits its lineage.
+  const handle = await run.agents.withInitiator(run.worker, () => run.continuation === undefined
+    ? run.agents.create({
       sessionId,
-      parentAgent: run.worker,
       meta: { cwd: run.cwd, parentSession: header.id, origin: 'subagent', agentPreset: run.preset },
       // A configured architect model replaces the worker's model route, including its reasoning effort.
       agentOptions,
       signal: run.signal,
       setup,
     })
-    : await run.agents.resume({ resumeSessionId: sessionId, parentAgent: run.worker, agentOptions, signal: run.signal, setup })
+    : run.agents.resume({ resumeSessionId: sessionId, agentOptions, signal: run.signal, setup }))
   const architect = handle.agent
   const deadline = AbortSignal.timeout(run.timeoutMs)
   const stop = AbortSignal.any([run.signal, deadline])

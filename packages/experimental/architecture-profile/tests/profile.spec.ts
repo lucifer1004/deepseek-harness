@@ -4,8 +4,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import * as yaml from 'js-yaml'
-import { entryListSchema } from '@deepseek-ai/cordis-plugin-include'
+import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
 import { DEFAULT_ARCHITECT_TOOLS } from '@deepseek-ai/dsh-experimental-architecture'
 
 interface Entry {
@@ -18,7 +17,7 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 
 function inserted(): Entry[] {
   const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as { dsh?: { bundle?: { patch?: string } } }
-  const parsed = yaml.load(readFileSync(resolve(root, manifest.dsh!.bundle!.patch!), 'utf8'), { schema: entryListSchema }) as { insert?: Entry[] }[]
+  const parsed = parseEntryYaml(readFileSync(resolve(root, manifest.dsh!.bundle!.patch!), 'utf8')) as { insert?: Entry[] }[]
   return parsed.flatMap(patch => patch.insert ?? [])
 }
 

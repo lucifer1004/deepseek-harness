@@ -107,10 +107,13 @@ describe('real Loader composition', () => {
       Object.assign(agent, { ctx: createScope(inner, agent).ctx })
     }, { inject: ['tools', 'systemPrompt'] }))
     const denied = await ctx.tools.execute({
-      signal: new AbortController().signal, callId: ToolCallId('c1'), name: 'write', arguments: { file_path: 'docs/architecture.md' }, agent,
+      signal: new AbortController().signal,
+      calls: [{ type: 'tool-call', id: ToolCallId('c1'), name: 'write', arguments: JSON.stringify({ file_path: 'docs/architecture.md' }) }],
+      agent,
     })
-    expect(denied.isError).toBe(true)
-    const first = denied.content[0]
+    const deniedResult = denied.results[0]?.result
+    expect(deniedResult?.isError).toBe(true)
+    const first = deniedResult?.content[0]
     expect(first?.type === 'text' ? first.text : '').toMatch(/is an architecture source/)
     expect(await ctx.architecture.edit({ cwd: repo, path: 'docs/architecture.md', content: '# Architecture\n\nv2\n' }))
       .toEqual({ kind: 'written', path: 'docs/architecture.md' })

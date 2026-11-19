@@ -320,10 +320,10 @@ describe('ArchitectureService.consult', () => {
     await expect(ctx.architecture.consult({ worker, question: 'q', scope: [], signal, continue: worker.id }))
       .rejects.toThrow(`consultation ${worker.id} is still running`)
     // The worker's own Session, once disposed, has a log but records no consultation.
-    const child = await ctx.agents.create({
-      sessionId: SessionId('plain-child'), parentAgent: worker, meta: { cwd: repo, parentSession: worker.id, agentPreset: 'architect' },
+    const child = await ctx.agents.withInitiator(worker, () => ctx.agents.create({
+      sessionId: SessionId('plain-child'), meta: { cwd: repo, parentSession: worker.id, agentPreset: 'architect' },
       agentOptions: { provider: 'mock', model: 'mock' },
-    })
+    }))
     // A turn makes the Session durable, so the refusal comes from its log, which records no consultation.
     child.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'hi' }], source: { kind: 'user' } }))
     await child.agent.whenIdle()
@@ -331,10 +331,10 @@ describe('ArchitectureService.consult', () => {
     await expect(ctx.architecture.consult({ worker, question: 'q', scope: [], signal, continue: SessionId('plain-child') }))
       .rejects.toThrow('plain-child is not a consultation this Session started')
     // A child of this worker on another preset is no consultation either.
-    const helper = await ctx.agents.create({
-      sessionId: SessionId('coding-child'), parentAgent: worker, meta: { cwd: repo, parentSession: worker.id, agentPreset: 'coding' },
+    const helper = await ctx.agents.withInitiator(worker, () => ctx.agents.create({
+      sessionId: SessionId('coding-child'), meta: { cwd: repo, parentSession: worker.id, agentPreset: 'coding' },
       agentOptions: { provider: 'mock', model: 'mock' },
-    })
+    }))
     await helper.dispose()
     await expect(ctx.architecture.consult({ worker, question: 'q', scope: [], signal, continue: SessionId('coding-child') }))
       .rejects.toThrow('coding-child is not a consultation this Session started')

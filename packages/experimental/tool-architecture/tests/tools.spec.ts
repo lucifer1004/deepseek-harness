@@ -91,9 +91,14 @@ async function createAgent(ctx: Context, repo: string, id: string, preset: strin
 }
 
 async function call(ctx: Context, caller: Agent, name: string, args: Record<string, unknown>): Promise<{ text: string; isError: boolean }> {
-  const result = await ctx.tools.execute({ signal: new AbortController().signal, callId: ToolCallId(`c-${name}`), name, arguments: args, agent: caller })
-  const first = result.content[0]
-  return { text: first?.type === 'text' ? first.text : '', isError: result.isError ?? false }
+  const batch = await ctx.tools.execute({
+    signal: new AbortController().signal,
+    calls: [{ type: 'tool-call', id: ToolCallId(`c-${name}`), name, arguments: JSON.stringify(args) }],
+    agent: caller,
+  })
+  const result = batch.results[0]?.result
+  const first = result?.content[0]
+  return { text: first?.type === 'text' ? first.text : '', isError: result?.isError ?? false }
 }
 
 async function waitFor<T>(probe: () => Promise<T | undefined>): Promise<T> {
@@ -392,9 +397,15 @@ describe('consult_architect', () => {
     const { ctx, repo } = await boot([])
     const worker = await agent(ctx, repo, 'worker', 'coding')
     expectResult(await call(ctx, worker, 'consult_architect', { question: '  ' }), true, /non-empty/)
-    const agentless = await ctx.tools.execute({ signal: new AbortController().signal, callId: ToolCallId('x'), name: 'consult_architect', arguments: { question: 'q' } })
-    expect(agentless.isError).toBe(true)
-    const appealless = await ctx.tools.execute({ signal: new AbortController().signal, callId: ToolCallId('y'), name: 'appeal_ruling', arguments: { rulingId: 'r', reason: 'x' } })
-    expect(appealless.isError).toBe(true)
+    const agentless = await ctx.tools.execute({
+      signal: new AbortController().signal,
+      calls: [{ type: 'tool-call', id: ToolCallId('x'), name: 'consult_architect', arguments: JSON.stringify({ question: 'q' }) }],
+    })
+    expect(agentless.results[0]?.result.isError).toBe(true)
+    const appealless = await ctx.tools.execute({
+      signal: new AbortController().signal,
+      calls: [{ type: 'tool-call', id: ToolCallId('y'), name: 'appeal_ruling', arguments: JSON.stringify({ rulingId: 'r', reason: 'x' }) }],
+    })
+    expect(appealless.results[0]?.result.isError).toBe(true)
   })
 })

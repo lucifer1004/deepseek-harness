@@ -81,9 +81,14 @@ async function agent(ctx: Context, cwd: string, preset?: string): Promise<Agent>
 }
 
 async function run(ctx: Context, caller: Agent, name: string, args: Record<string, unknown>): Promise<string> {
-  const result = await ctx.tools.execute({ signal: new AbortController().signal, callId: ToolCallId('c1'), name, arguments: args, agent: caller })
-  const first = result.content[0]
-  return first?.type === 'text' ? first.text : JSON.stringify(result.content)
+  const batch = await ctx.tools.execute({
+    signal: new AbortController().signal,
+    calls: [{ type: 'tool-call', id: ToolCallId('c1'), name, arguments: JSON.stringify(args) }],
+    agent: caller,
+  })
+  const content = batch.results[0]?.result.content ?? []
+  const first = content[0]
+  return first?.type === 'text' ? first.text : JSON.stringify(content)
 }
 
 describe('ArchitectureService', () => {
@@ -162,8 +167,11 @@ describe('ArchitectureService', () => {
     expect(ctx.architecture.isProtected(join(outside, 'architecture.yml'))).toBe(false)
     await expect(ctx.architecture.rebuild(outside)).rejects.toThrow(/not inside a git or jj checkout/)
     expect(ctx.architecture.checkout(outside)).toBeUndefined()
-    const result = await ctx.tools.execute({ signal: new AbortController().signal, callId: ToolCallId('c2'), name: 'write', arguments: { file_path: join(outside, 'x') } })
-    expect(result.content[0]).toEqual({ type: 'text', text: 'ran:write' })
+    const result = await ctx.tools.execute({
+      signal: new AbortController().signal,
+      calls: [{ type: 'tool-call', id: ToolCallId('c2'), name: 'write', arguments: JSON.stringify({ file_path: join(outside, 'x') }) }],
+    })
+    expect(result.results[0]?.result.content[0]).toEqual({ type: 'text', text: 'ran:write' })
   })
 
   it('establishes a first manifest on any branch, then protects every path its globs match', async () => {
