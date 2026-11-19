@@ -50,7 +50,10 @@ describe('release families', () => {
       .filter(member => member.directory.startsWith('packages/experimental/'))
       .map(member => member.name)).toEqual([
       '@deepseek-ai/dsh-action-cards',
+      '@deepseek-ai/dsh-experimental-api-architecture',
       '@deepseek-ai/dsh-experimental-api-speech-to-text',
+      '@deepseek-ai/dsh-experimental-architecture-profile',
+      '@deepseek-ai/dsh-experimental-architecture',
       '@deepseek-ai/dsh-experimental-auto-review',
       '@deepseek-ai/dsh-experimental-badge-skill-bundle',
       '@deepseek-ai/dsh-experimental-browser-use-chrome-devtools-mcp',
@@ -59,6 +62,7 @@ describe('release families', () => {
       '@deepseek-ai/dsh-experimental-browser-use-stagehand-native',
       '@deepseek-ai/dsh-experimental-claude-code-mods',
       '@deepseek-ai/dsh-client-ui-action-cards',
+      '@deepseek-ai/dsh-experimental-client-ui-architecture',
       '@deepseek-ai/dsh-experimental-client-ui-claude-code-mods',
       '@deepseek-ai/dsh-experimental-client-ui-cot-translation',
       '@deepseek-ai/dsh-client-ui-creation-recommendations',
@@ -103,6 +107,7 @@ describe('release families', () => {
       '@deepseek-ai/dsh-experimental-terminal-bundle',
       '@deepseek-ai/dsh-terminal-panel',
       '@deepseek-ai/dsh-timeline',
+      '@deepseek-ai/dsh-experimental-tool-architecture',
       '@deepseek-ai/dsh-tool-ralph',
       '@deepseek-ai/dsh-tool-session-query',
       '@deepseek-ai/dsh-experimental-tool-subagent-oar',
