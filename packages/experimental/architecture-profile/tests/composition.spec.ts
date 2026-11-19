@@ -142,8 +142,8 @@ describe('architecture profile bundle composition', () => {
     // The Gateway is not under test; the dashboard Remote only needs its service key.
     ctx.provide('typert', {})
     // Mount the class directly: a wrapper function carries no `static inject`.
-    await ctx.plugin(Workspaces)
-    ctx.workspaceRegistry.path = repo
+    const workspaces = new Workspaces(ctx)
+    workspaces.path = repo
     await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(join(root, 'cordis.yml')).href, patches: patch } })
     await ctx.loader.await()
     const unloaded = [...ctx.loader.entries()]

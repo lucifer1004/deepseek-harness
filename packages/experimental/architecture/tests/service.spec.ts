@@ -305,7 +305,7 @@ describe('ArchitectureService', () => {
   it('keeps its own instance off the generated Settings pages', () => omitsGeneratedPage(async (ctx) => {
     await ctx.plugin(SystemPrompt, {})
     await ctx.plugin(ToolRuntime)
-  await ctx.plugin(NativeToolExecutor)
+    await ctx.plugin(NativeToolExecutor)
     await ctx.plugin(LocalSubprocessRuntime)
     return ctx.plugin(ArchitectureService, { mainBranch: 'main' })
   }))
@@ -316,7 +316,7 @@ describe('ArchitectureService', () => {
     cleanups.push(() => ctx.fiber.dispose())
     await ctx.plugin(SystemPrompt, {})
     await ctx.plugin(ToolRuntime)
-  await ctx.plugin(NativeToolExecutor)
+    await ctx.plugin(NativeToolExecutor)
     await ctx.plugin(LocalSubprocessRuntime)
     const fiber = await ctx.plugin(ArchitectureService, { mainBranch: 'main' })
     await ctx.plugin(Object.assign((inner: Context) => {

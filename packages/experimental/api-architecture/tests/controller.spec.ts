@@ -63,8 +63,8 @@ async function boot(): Promise<{ ctx: Context; api: ArchitectureController; repo
   ctx.provide('typert', {})
   // Mount the classes directly: a wrapper function carries no `static inject`, so the
   // controller's declared dependencies would not resolve.
-  await ctx.plugin(Workspaces)
-  ctx.workspaceRegistry.path = repo
+  const workspaces = new Workspaces(ctx)
+  workspaces.path = repo
   await ctx.plugin(ArchitectureController)
   return { ctx, api: ctx.architectureController, repo }
 }
