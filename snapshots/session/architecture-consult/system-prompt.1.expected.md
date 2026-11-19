@@ -15,7 +15,7 @@ When you state a binding requirement, cite the section that establishes it as `p
 
 Check the [exit code: N] marker on every bash result; investigate failures before moving on.
 
-Use the read tool — not shell commands like cat — to inspect text files. Use offset and limit to continue reading large files.
+Use the read tool — not shell commands like cat, sed, head, or tail — to inspect text files. Use offset and limit to read a line range or continue a large file.
 
 Use the glob tool — not shell find — to discover files by path pattern.
 
