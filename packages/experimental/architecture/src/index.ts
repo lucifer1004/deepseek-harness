@@ -1040,19 +1040,25 @@ export class ArchitectureService extends Service {
   }
 
   /**
-   * Show an architect only the tools the guard lets it run, so its tool list and its permissions agree. The mask is
-   * an agent-scope allow list: it also hides tools registered after it, and lifts when the agent leaves the preset.
+   * Hide from an architect the tools the guard would refuse, so its tool list and its permissions agree. The mask is
+   * an agent-scope deny list, which lifts when the agent leaves the preset.
+   *
+   * A deny list rather than an allow list: an included registry reveals its entries per Agent only after creation —
+   * the web tools wait on provider readiness — and those later entries emit no `tools/change`, so an allow list
+   * fixed at creation would hide them permanently. A name this mask cannot see yet is still covered by
+   * {@link guardReason} at execution time, so visibility and permissions cannot drift apart.
    * @param agent - an agent just created or just recomposed.
    */
   private maskArchitect(agent: Agent): void {
     this.masks.get(agent)?.()
     this.masks.delete(agent)
     if (this.ctx.get('agentPresets')?.composedPreset(agent.ctx) !== this.config.architectPreset) return
-    // A restriction names only tools the agent inherits from its preset scope; the agent's own registrations, such
-    // as a consultation's `submit_ruling`, stay visible without it. A bound preset is always the agent's scope parent.
-    const inherited = new Set(agent.ctx.tools.getAll(scopeParentOf(agent)).map(tool => tool.name))
-    const allow = [...this.architectTools].filter(name => inherited.has(name))
-    const lift = agent.ctx.effect(() => agent.ctx.tools.restrict({ allow }), 'architecture: architect tool mask')
+    // A restriction names only inherited tools; the agent's own registrations, such as a consultation's
+    // `submit_ruling`, stay visible without it. A bound preset is always the agent's scope parent.
+    const inherited = agent.ctx.tools.getAll(scopeParentOf(agent)).map(tool => tool.name)
+    const deny = inherited.filter(name => !this.architectTools.has(name))
+    if (deny.length === 0) return
+    const lift = agent.ctx.effect(() => agent.ctx.tools.restrict({ deny }), 'architecture: architect tool mask')
     this.masks.set(agent, () => { void lift() })
   }
 

@@ -169,7 +169,7 @@ describe('architecture profile bundle composition', () => {
     architect.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'hi' }], source: { kind: 'user' } }))
     await architect.agent.whenIdle()
     const architectTools = adapter.requests[0]?.tools?.map(tool => tool.name) ?? []
-    for (const tool of ['read', 'glob', 'grep', 'session_search', 'ask_user_question', 'todo_write', 'architecture_index', 'architecture_read', 'architecture_edit']) {
+    for (const tool of ['read', 'glob', 'grep', 'web_search', 'web_fetch', 'session_search', 'ask_user_question', 'todo_write', 'architecture_index', 'architecture_read', 'architecture_edit']) {
       expect(architectTools).toContain(tool)
     }
     // The architect sees only tools the guard lets it run: no worker tools, no generic writes.
