@@ -27,24 +27,24 @@ id: 2026-10-04-architecture-consultation-threads
 baseline: false
 changes:
   - root: "event:agent/inbox/spliced"
-    previous: "2026-11-05-timeline-priority-notice"
-    after: "d870eb804593e3c51699de7578fee581e9e7baf1153d4d269afef5d091922013"
+    previous: "2026-11-24-todo-reminder-source"
+    after: "5cf793e24f347a8ccb06cfafb14741bcd2c1ea365e66a7a30cd5f8465d60c7fd"
     decision: same-version
   - root: "event:architecture/consultation"
     previous: null
     after: "1afc132ab7b633cddd8444195792cc157648aa8374052701c13d6cecd0ef9d84"
     decision: same-version
   - root: "event:developer/message"
-    previous: "2026-11-05-timeline-priority-notice"
-    after: "2003b4e68309f5f059fa58c0a7844a4f90e4c57d4414ffacf7d46ea7c909b663"
+    previous: "2026-11-24-todo-reminder-source"
+    after: "c139e101a8a84d340b8bd33b6d8c637139ea52d1df138dc2f1bcc8dc9c7efdd7"
     decision: same-version
   - root: "event:session/title-llm-request"
-    previous: "2026-11-05-timeline-priority-notice"
-    after: "e7ae635addbf90747ac63900bc6f462788e77c1c1efae25af64212c184091248"
+    previous: "2026-11-24-todo-reminder-source"
+    after: "d6a26b323015ec6ca6e78b6ab07950131f13f80a36fe0e60a5219f5c066ed59f"
     decision: same-version
   - root: "event:user/message"
-    previous: "2026-11-05-timeline-priority-notice"
-    after: "942df4ed32a54edd6816e0a87217c5bad2c850dc356011d30497f1a29f3f0864"
+    previous: "2026-11-24-todo-reminder-source"
+    after: "a89c8ebc3a183e89e6631985527d668e5e7e30d7bf965b538f6a2be7e1da9d8d"
     decision: same-version
 ```
 

@@ -9,8 +9,8 @@
   en: 066f9812e4654a0e
   zh: 856d14e1884d4efe
 /tool-schema-catalog/tool-package-map:
-  en: 33ed054fe77b85bf
-  zh: 0f5b6c52ea523466
+  en: 60faff823136a0db
+  zh: 66e9cdd8364d0544
 /tool-schema-catalog/deepseek-ai-dsh-im:
   en: 707c35f0d3451baa
   zh: 707c35f0d3451baa
@@ -351,8 +351,26 @@
   en: dea62d26fb18ff68
   zh: dea62d26fb18ff68
 /tool-schema-catalog/deepseek-ai-dsh-tool-todo/todo-write:
-  en: 5cc19600afcd3e98
-  zh: 3740c4a584cde8a5
+  en: e01b35014533a7aa
+  zh: 88be3cd81e25bced
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-architecture:
+  en: 05eeeb335a393393
+  zh: 05eeeb335a393393
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-architecture/appeal-ruling:
+  en: 813a400d068ded5f
+  zh: d3de17ec909410b2
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-architecture/architecture-edit:
+  en: 7197aa867adfcb52
+  zh: 381ae097ad3bf77b
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-architecture/architecture-index:
+  en: 7242b1ade09abfcd
+  zh: c96841b392024e78
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-architecture/architecture-read:
+  en: 72f1a423455c63cd
+  zh: 9c4dd1988a0e5d38
+/tool-schema-catalog/deepseek-ai-dsh-experimental-tool-architecture/consult-architect:
+  en: 75af2cc8f73efac2
+  zh: c7edba3125228e4d
 /tool-schema-catalog/deepseek-ai-dsh-experimental-tool-worktree:
   en: d5f5679abe86e316
   zh: d5f5679abe86e316
