@@ -375,6 +375,7 @@ describe('ArchitectureService.consult', () => {
 
     const bare = new Context()
     cleanups.push(() => bare.fiber.dispose())
+    await bare.plugin((await import('@deepseek-ai/dsh-session-projection')).default)
     await bare.plugin((await import('@deepseek-ai/dsh-system-prompt')).default, {})
     await bare.plugin((await import('@deepseek-ai/dsh-tools')).default)
     await bare.plugin(LocalSubprocessRuntime)
