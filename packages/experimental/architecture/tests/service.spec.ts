@@ -11,6 +11,7 @@ import { createScope } from '@deepseek-ai/dsh-scope'
 import type { Session, SessionId } from '@deepseek-ai/dsh-session'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import ArchitectureService, { describeRefusal, ManifestError } from '../src/index.ts'
@@ -50,6 +51,7 @@ async function fixture(): Promise<{ repo: string; linked: string }> {
 async function boot(config: Partial<Omit<Config, 'mainBranch' | 'architectProvider' | 'architectModel' | 'architectReasoningEffort'>> & { mainBranch?: string | null } = {}): Promise<Context> {
   const ctx = new Context()
   cleanups.push(() => ctx.fiber.dispose())
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt, {})
   await ctx.plugin(ToolRuntime)
   await ctx.plugin(NativeToolRegistry)
@@ -303,6 +305,7 @@ describe('ArchitectureService', () => {
   })
 
   it('keeps its own instance off the generated Settings pages', () => omitsGeneratedPage(async (ctx) => {
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt, {})
     await ctx.plugin(ToolRuntime)
     await ctx.plugin(NativeToolRegistry)
@@ -314,6 +317,7 @@ describe('ArchitectureService', () => {
     const { repo } = await fixture()
     const ctx = new Context()
     cleanups.push(() => ctx.fiber.dispose())
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt, {})
     await ctx.plugin(ToolRuntime)
     await ctx.plugin(NativeToolRegistry)

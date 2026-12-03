@@ -42,6 +42,7 @@ import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
 import UserQuestionService from '@deepseek-ai/dsh-user-questions'
 import WorkingDirectory from '@deepseek-ai/dsh-working-directory'
 import WebRuntime from '@deepseek-ai/dsh-web'
+import * as WebFetchHttp from '@deepseek-ai/dsh-web-fetch-http'
 import { MockAdapter, textResponse, toolCallResponse } from '../../../core/agent-loop/tests/mock-adapter.ts'
 
 const PATCH = fileURLToPath(new URL('../cordis.patch.yml', import.meta.url))
@@ -135,7 +136,8 @@ describe('architecture profile bundle composition', () => {
     await ctx.plugin(LocalSubprocessRuntime)
     await ctx.plugin(LocalFileSystem, { cwd: repo })
     await ctx.plugin(WorkingDirectory, { defaultDirectory: repo })
-    await ctx.plugin(WebRuntime, { searchProvider: 'none', fetchProvider: 'none' })
+    await ctx.plugin(WebRuntime, { fetchProvider: 'http' })
+    await ctx.plugin(WebFetchHttp, {})
     await ctx.plugin(UserQuestionService)
     await ctx.plugin(JsonlSessionPersistence, { root: join(root, 'sessions'), compression: 'none' })
     await ctx.plugin(SqliteSessionQueryEngine, { path: join(root, 'query.db') })
@@ -167,7 +169,7 @@ describe('architecture profile bundle composition', () => {
     architect.agent.followup(createUserMessage({ content: [{ type: 'text', text: 'hi' }], source: { kind: 'user' } }))
     await architect.agent.whenIdle()
     const architectTools = adapter.requests[0]?.tools?.map(tool => tool.name) ?? []
-    for (const tool of ['read', 'glob', 'grep', 'web_search', 'web_fetch', 'session_search', 'ask_user_question', 'todo_write', 'architecture_index', 'architecture_read', 'architecture_edit']) {
+    for (const tool of ['read', 'glob', 'grep', 'session_search', 'ask_user_question', 'todo_write', 'architecture_index', 'architecture_read', 'architecture_edit']) {
       expect(architectTools).toContain(tool)
     }
     // The architect sees only tools the guard lets it run: no worker tools, no generic writes.

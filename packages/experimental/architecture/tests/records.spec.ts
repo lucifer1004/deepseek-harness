@@ -10,6 +10,7 @@ import { brandString } from '@deepseek-ai/dsh-brand'
 import type { Session, SessionId } from '@deepseek-ai/dsh-session'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
 import ArchitectureService, { adjudicationText, indexRevision } from '../src/index.ts'
 import type { AppealId, AppealRecord, Config, RulingId } from '../src/index.ts'
@@ -51,6 +52,7 @@ async function fixture(): Promise<string> {
 async function boot(config: Partial<Omit<Config, 'architectProvider' | 'architectModel' | 'architectReasoningEffort'>> = {}): Promise<Context> {
   const ctx = new Context()
   cleanups.push(() => ctx.fiber.dispose())
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(SystemPrompt, {})
   await ctx.plugin(ToolRuntime)
   await ctx.plugin(LocalSubprocessRuntime)
@@ -214,6 +216,7 @@ describe('architecture records', () => {
   it('reports a repository whose version-control executable is not installed', async () => {
     const ctx = new Context()
     cleanups.push(() => ctx.fiber.dispose())
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt, {})
     await ctx.plugin(ToolRuntime)
     await ctx.plugin(LocalSubprocessRuntime)
