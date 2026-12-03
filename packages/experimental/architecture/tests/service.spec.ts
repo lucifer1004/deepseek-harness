@@ -12,7 +12,7 @@ import type { Session, SessionId } from '@deepseek-ai/dsh-session'
 import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local'
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt'
 import ToolRuntime from '@deepseek-ai/dsh-tools'
-import * as NativeToolExecutor from '@deepseek-ai/dsh-tool-executor-native'
+import * as NativeToolRegistry from '@deepseek-ai/dsh-tool-registry-native'
 import ArchitectureService, { describeRefusal, ManifestError } from '../src/index.ts'
 import type { Config } from '../src/index.ts'
 import { omitsGeneratedPage } from '../../../settings/settings/tests/live-config.ts'
@@ -52,7 +52,7 @@ async function boot(config: Partial<Omit<Config, 'mainBranch' | 'architectProvid
   cleanups.push(() => ctx.fiber.dispose())
   await ctx.plugin(SystemPrompt, {})
   await ctx.plugin(ToolRuntime)
-  await ctx.plugin(NativeToolExecutor)
+  await ctx.plugin(NativeToolRegistry)
   await ctx.plugin(LocalSubprocessRuntime)
   const { mainBranch = 'main', ...rest } = config
   // A null mainBranch boots the service without a default branch.
@@ -305,7 +305,7 @@ describe('ArchitectureService', () => {
   it('keeps its own instance off the generated Settings pages', () => omitsGeneratedPage(async (ctx) => {
     await ctx.plugin(SystemPrompt, {})
     await ctx.plugin(ToolRuntime)
-    await ctx.plugin(NativeToolExecutor)
+    await ctx.plugin(NativeToolRegistry)
     await ctx.plugin(LocalSubprocessRuntime)
     return ctx.plugin(ArchitectureService, { mainBranch: 'main' })
   }))
@@ -316,7 +316,7 @@ describe('ArchitectureService', () => {
     cleanups.push(() => ctx.fiber.dispose())
     await ctx.plugin(SystemPrompt, {})
     await ctx.plugin(ToolRuntime)
-    await ctx.plugin(NativeToolExecutor)
+    await ctx.plugin(NativeToolRegistry)
     await ctx.plugin(LocalSubprocessRuntime)
     const fiber = await ctx.plugin(ArchitectureService, { mainBranch: 'main' })
     await ctx.plugin(Object.assign((inner: Context) => {

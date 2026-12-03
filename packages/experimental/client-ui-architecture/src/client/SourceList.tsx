@@ -3,7 +3,7 @@
  * filter for sources that are not committed.
  */
 import { useMemo, useState, type ReactNode } from 'react'
-import { DisclosureRow, FileTypeIcon, IconSearchOutlineRegular, Input, SegmentedControl, Tag, type TagTone } from '@deepseek-ai/dsh-client-ui-primitives'
+import { DisclosureRow, FileTypeIcon, IconSearchOutlineRegular, Input, SegmentedControl, Tag, type TagTone } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ArchitectureSnapshot, GitFileStatus, IndexedSection } from '@deepseek-ai/dsh-experimental-api-architecture/types'
 import type { Translate } from './SettingsView.tsx'
 import { counted } from './counted.ts'

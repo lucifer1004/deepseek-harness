@@ -7,7 +7,7 @@
  * user reviews and commits. The model form stages a choice and saves it like every settings page.
  */
 import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ArchitectureSnapshot } from '@deepseek-ai/dsh-experimental-api-architecture/types'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import type { ArchitectModelChoice, ArchitectModelForm, ArchitectModelState } from './architect-model.ts'

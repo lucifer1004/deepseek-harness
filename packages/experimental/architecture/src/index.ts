@@ -1050,7 +1050,7 @@ export class ArchitectureService extends Service {
     if (this.ctx.get('agentPresets')?.composedPreset(agent.ctx) !== this.config.architectPreset) return
     // A restriction names only tools the agent inherits from its preset scope; the agent's own registrations, such
     // as a consultation's `submit_ruling`, stay visible without it. A bound preset is always the agent's scope parent.
-    const inherited = new Set(agent.ctx.tools.schemas(scopeParentOf(agent)).map(schema => schema.name))
+    const inherited = new Set(agent.ctx.tools.getAll(scopeParentOf(agent)).map(tool => tool.name))
     const allow = [...this.architectTools].filter(name => inherited.has(name))
     const lift = agent.ctx.effect(() => agent.ctx.tools.restrict({ allow }), 'architecture: architect tool mask')
     this.masks.set(agent, () => { void lift() })

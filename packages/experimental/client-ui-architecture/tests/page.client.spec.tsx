@@ -153,7 +153,7 @@ function fixture(
     useArchitectureWorkspaces: bindSnapshotSelector(workspaces),
     selectWorkspace: vi.fn(),
     discuss: vi.fn(async () => true),
-    readSection: vi.fn<ArchitecturePageProps['readSection']>(async (_ws, path, anchor) => ({
+    readSection: vi.fn<ArchitecturePageProps['readSection']>(async (_ws: WorkspaceId, path: string, anchor: string) => ({
       path, anchor, hash: path === 'design/new.md' ? OTHER : HASH, text: `## ${anchor}\n\nBody of ${anchor}.`,
     })),
     accept: vi.fn(async () => true),
@@ -398,7 +398,7 @@ describe('ArchitecturePage', () => {
     const { props, dashboard } = fixture({ snapshot: withEdits })
     // A long current section collapses the middle of the diff.
     const long = Array.from({ length: 30 }, (_, line) => `Line ${String(line)}.`).join('\n')
-    props.readSection.mockImplementation(async (_ws, path, anchor) => anchor === 'gone' ? undefined : { path, anchor, hash: HASH, text: `## ${anchor}\n\n${long}` })
+    props.readSection.mockImplementation(async (_ws: WorkspaceId, path: string, anchor: string) => anchor === 'gone' ? undefined : { path, anchor, hash: HASH, text: `## ${anchor}\n\n${long}` })
     // The arch edit's section changed, so two edits are left to review; the tab and the collapsed card count them.
     expect(screen.getByRole('tab', { name: `${zh['tab.consultations']} · 2` })).toBeTruthy()
     tab(zh['tab.consultations'])

@@ -1,6 +1,6 @@
 /** A collapsible block of the dashboard: a toggle heading, inline tags beside it, and content shown while open. */
 import { useState, type ReactNode } from 'react'
-import { IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import css from './ArchitecturePage.module.css'
 
 /** Props of {@link Fold}. */

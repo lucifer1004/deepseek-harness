@@ -15,7 +15,7 @@ import type {} from '@deepseek-ai/dsh-experimental-api-architecture/remote'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 // Type-only: the Plugins page's SlotMap merge (the 'plugins.row.config' entry).
 import type { PluginConfigViewProps } from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
-import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots'
+import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import { ArchitecturePage, type ArchitecturePageInjected, type WorkspaceChoice } from './ArchitecturePage.tsx'
@@ -25,7 +25,7 @@ import { ARCHITECTURE_NS, createArchitectModelForm, type ArchitectModelSettings 
 import { createDashboardSource } from './dashboard-source.ts'
 import { de, en, es, fr, ja, NS, pt, ru, zh, type ArchitectureKey } from './locales.ts'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Architecture dashboard copy. */
     'architecture': ArchitectureKey

@@ -3,7 +3,7 @@
  * applies it, with or without accepting the written section.
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Button, DiffBlock, Tag, type DiffBlockLabels, type TagTone } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, DiffBlock, Tag, type DiffBlockLabels, type TagTone } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ArchitectureSectionValue, ArchitectureSnapshot, ProposedEdit, RulingId, RulingRecord } from '@deepseek-ai/dsh-experimental-api-architecture/types'
 import type { WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import type { Translate } from './SettingsView.tsx'

@@ -179,7 +179,7 @@ describe('architect tools', () => {
 
   it('shows an architect only the tools it may run, following a preset switch before the first turn', async () => {
     const { ctx, repo } = await boot([])
-    const names = (target: Agent): string[] => ctx.tools.schemas(target).map(schema => schema.name)
+    const names = (target: Agent): string[] => ctx.tools.getAll(target).map(tool => tool.name)
     const architect = await agent(ctx, repo, 'architect-session', 'architect')
     expect(names(architect)).toContain('read')
     for (const tool of ['write', 'consult_architect', 'appeal_ruling']) expect(names(architect)).not.toContain(tool)
@@ -333,7 +333,7 @@ describe('consult_architect', () => {
     cleanups.push(() => rm(outside, { recursive: true, force: true }))
     const inside = await agent(ctx, repo, 'inside', 'coding')
     const plain = await agent(ctx, outside, 'plain', 'coding')
-    const names = (target: Agent): string[] => ctx.tools.schemas(target).map(schema => schema.name)
+    const names = (target: Agent): string[] => ctx.tools.getAll(target).map(tool => tool.name)
     expect(names(inside)).toEqual(expect.arrayContaining(['consult_architect', 'appeal_ruling']))
     expect(names(plain)).not.toContain('consult_architect')
     expect(names(plain)).not.toContain('appeal_ruling')

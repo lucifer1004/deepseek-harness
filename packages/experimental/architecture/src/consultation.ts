@@ -135,7 +135,7 @@ export const CONSULTATION_WITHHELD_TOOLS: readonly string[] = ['architecture_edi
  * @param tools - configured architect tool names.
  */
 export function restrictToArchitectTools(agentCtx: Context, agent: Agent, tools: readonly string[]): void {
-  const visible = new Set(agentCtx.tools.schemas(agent).map(schema => schema.name))
+  const visible = new Set(agentCtx.tools.getAll(agent).map(tool => tool.name))
   agentCtx.tools.restrict({ allow: tools.filter(name => visible.has(name) && !CONSULTATION_WITHHELD_TOOLS.includes(name)) })
 }
 
