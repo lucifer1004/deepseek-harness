@@ -259,6 +259,19 @@ describe('ArchitectureService', () => {
     expect(await run(ctx, architect, 'write', { file_path: 'src/code.ts' })).toMatch(/unavailable to the architect/)
   })
 
+  it('hides refused tools from an architect when it is created, and hides nothing when it may run them all', async () => {
+    const { repo } = await fixture()
+    const ctx = await boot({ architectTools: ['read'] })
+    const architect = await agent(ctx, repo, 'architect')
+    await ctx.serial('agent/created', { agent: architect, source: 'startup' })
+    expect(architect.ctx.tools.getAll(architect).map(tool => tool.name)).toEqual(['read'])
+    // An architect allowed every inherited tool gets no mask.
+    const open = await boot({ architectTools: ['write', 'edit', 'str_replace_editor', 'read'] })
+    const unmasked = await agent(open, repo, 'architect')
+    await open.serial('agent/created', { agent: unmasked, source: 'startup' })
+    expect(unmasked.ctx.tools.getAll(unmasked).map(tool => tool.name).sort()).toEqual(['edit', 'read', 'str_replace_editor', 'write'])
+  })
+
   it('writes architecture files only in the primary worktree, on any branch', async () => {
     const { repo, linked } = await fixture()
     const ctx = await boot()

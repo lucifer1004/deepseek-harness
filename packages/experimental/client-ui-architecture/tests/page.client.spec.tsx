@@ -101,6 +101,7 @@ function snapshot(overrides: Partial<ArchitectureSnapshot> = {}): ArchitectureSn
     localEntries: [{ path: '.architecture/notes.md', status: 'ignored' }],
     problems: [{ file: '.architecture/rulings/x.json', message: 'bad' }],
     fresh: true,
+    recordStatus: { untracked: 0, ignored: 0, modified: 0 },
     ...overrides,
   }
 }
@@ -279,6 +280,21 @@ describe('ArchitecturePage', () => {
     expect(screen.queryByRole('tablist')).toBeNull()
     dashboard.set({ ...dashboard.getSnapshot(), snapshot: { ...snapshot(), unsupported: { kind: 'vcs-missing', vcs: 'jj' } } })
     expect(await screen.findByText('此工作区是 jj 仓库，但未找到 jj 可执行文件。安装后重启服务即可使用')).toBeTruthy()
+  })
+
+  it('warns when architecture records are outside version control or have uncommitted changes', async () => {
+    const { dashboard } = fixture({}, undefined, undefined, en)
+    expect(screen.queryByRole('note')).toBeNull()
+    dashboard.set({ ...dashboard.getSnapshot(), snapshot: snapshot({ recordStatus: { untracked: 1, ignored: 0, modified: 0 } }) })
+    expect((await screen.findByRole('note')).textContent).toBe(
+      '1 architecture record file is not in version control: deleted or overwritten outside the service, it cannot be restored. Commit .architecture to keep it.',
+    )
+    // Ignored records count as outside version control; modified ones get their own line.
+    dashboard.set({ ...dashboard.getSnapshot(), snapshot: snapshot({ recordStatus: { untracked: 2, ignored: 1, modified: 1 } }) })
+    await waitFor(() => { expect(screen.getByRole('note').textContent).toContain('3 architecture record files are not in version control') })
+    expect(screen.getByText('1 architecture record file has uncommitted changes.')).toBeTruthy()
+    dashboard.set({ ...dashboard.getSnapshot(), snapshot: snapshot({ recordStatus: { untracked: 0, ignored: 0, modified: 2 } }) })
+    await waitFor(() => { expect(screen.getByRole('note').textContent).toBe('2 architecture record files have uncommitted changes.') })
   })
 
   it('says when the repository declares no main branch', async () => {

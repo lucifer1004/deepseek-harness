@@ -6205,7 +6205,7 @@ Sources: [`packages/subagent/tool-subagent/src/model-selection-state.ts:12`](../
 
 SHA-256: `9beb0a5046d1e107d5fbeff61c1906ddab6c5154864ed1e98aadf4f81045d04d`
 
-Sources: [`packages/experimental/architecture/src/index.ts:100`](../packages/experimental/architecture/src/index.ts)
+Sources: [`packages/experimental/architecture/src/index.ts:101`](../packages/experimental/architecture/src/index.ts)
 
 | Property | Presence | Type |
 |---|---|---|
@@ -6575,7 +6575,7 @@ Sources: [`packages/session/working-directory/src/index.ts:62`](../packages/sess
 
 SHA-256: `d2ed83e0c9b607de1cfa6062c127f3009b9ca7901ef805eebbef2917b38daca8`
 
-Sources: [`packages/experimental/architecture/src/index.ts:110`](../packages/experimental/architecture/src/index.ts)
+Sources: [`packages/experimental/architecture/src/index.ts:111`](../packages/experimental/architecture/src/index.ts)
 
 | Property | Presence | Type |
 |---|---|---|
@@ -7033,7 +7033,7 @@ SHA-256: `3247e566f4340029325b70e4366b56fa9719977f1e39033b769a2ec221ab22a9`
 
 SHA-256: `701b9ab99d3dbf00493980e4280952ad37456b8f9c1e09e58816e21e01261194`
 
-Sources: [`packages/experimental/architecture/src/index.ts:105`](../packages/experimental/architecture/src/index.ts)
+Sources: [`packages/experimental/architecture/src/index.ts:106`](../packages/experimental/architecture/src/index.ts)
 
 | Property | Presence | Type |
 |---|---|---|

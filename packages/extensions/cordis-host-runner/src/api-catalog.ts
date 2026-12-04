@@ -7355,7 +7355,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ArchitectureSnapshot',
-    declaration: 'export interface ArchitectureSnapshot {\n    readonly root: string;\n    readonly vcs?: VcsKind;\n    readonly unsupported?: {\n        readonly kind: \'no-repository\';\n    } | {\n        readonly kind: \'vcs-missing\';\n        readonly vcs: VcsKind;\n    };\n    readonly mainBranch?: string;\n    readonly manifestPath: string;\n    readonly localDirectory: string;\n    readonly hasManifest: boolean;\n    readonly revision: string;\n    readonly index: ArchitectureIndex;\n    readonly branches?: {\n        readonly all: readonly string[];\n        readonly current: readonly string[];\n    };\n    readonly sourceStatus: Readonly<Record<string, GitFileStatus>>;\n    readonly rulings: ReadonlyArray<RulingRecord & {\n        readonly stale: boolean;\n    }>;\n    readonly appeals: readonly AppealRecord[];\n    readonly acceptances: readonly Acceptance[];\n    readonly localEntries: readonly LocalEntry[];\n    readonly problems: ReadonlyArray<{\n        readonly file: string;\n        readonly message: string;\n    }>;\n    readonly fresh: boolean;\n}',
+    declaration: 'export interface ArchitectureSnapshot {\n    readonly root: string;\n    readonly vcs?: VcsKind;\n    readonly unsupported?: {\n        readonly kind: \'no-repository\';\n    } | {\n        readonly kind: \'vcs-missing\';\n        readonly vcs: VcsKind;\n    };\n    readonly mainBranch?: string;\n    readonly manifestPath: string;\n    readonly localDirectory: string;\n    readonly hasManifest: boolean;\n    readonly revision: string;\n    readonly index: ArchitectureIndex;\n    readonly branches?: {\n        readonly all: readonly string[];\n        readonly current: readonly string[];\n    };\n    readonly sourceStatus: Readonly<Record<string, GitFileStatus>>;\n    readonly rulings: ReadonlyArray<RulingRecord & {\n        readonly stale: boolean;\n    }>;\n    readonly appeals: readonly AppealRecord[];\n    readonly acceptances: readonly Acceptance[];\n    readonly localEntries: readonly LocalEntry[];\n    readonly recordStatus: RecordStatus;\n    readonly problems: ReadonlyArray<{\n        readonly file: string;\n        readonly message: string;\n    }>;\n    readonly fresh: boolean;\n}',
   },
   {
     name: 'ArchiveSessionOptions',
@@ -10660,6 +10660,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ReconnectShareRequest',
     declaration: 'export interface ReconnectShareRequest {\n    readonly shareId: string;\n}',
+  },
+  {
+    name: 'RecordStatus',
+    declaration: 'export interface RecordStatus {\n    readonly untracked: number;\n    readonly ignored: number;\n    readonly modified: number;\n}',
   },
   {
     name: 'RecurringScheduleRecord',

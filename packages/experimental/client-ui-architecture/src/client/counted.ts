@@ -14,6 +14,8 @@ export type CountedKey =
   | 'ruling.pendingEdits'
   | 'review.alternatives'
   | 'history.count'
+  | 'records.untracked'
+  | 'records.modified'
   | 'overview.uncommitted'
   | 'overview.review'
   | 'overview.stale'

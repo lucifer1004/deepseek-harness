@@ -184,7 +184,7 @@ These limits describe what the package does not protect or provide yet.
 - **Shell writes are not guarded** — `bash`, `pwsh`, terminals, and `run_code` can still change a protected file; [`scripts/check-architecture.sh`](scripts/check-architecture.sh) refuses such changes at commit or in CI once the user wires it in.
 - **Only built-in file tools are recognized** — the guard knows the argument names of `write`, `edit`, and `str_replace_editor`; another plugin's file tool is not checked.
 - **The index is in memory** — nothing rebuilds it automatically when a source changes outside `edit()`, and it is lost on restart.
-- **Records are local files** — Ruling, appeal, and acceptance records are JSON files under the local directory in the primary worktree; whether they are tracked is the user's choice, and nothing merges records written in different clones.
+- **Records are local files** — Ruling, appeal, and acceptance records are JSON files under the local directory in the primary worktree; whether they are tracked is the user's choice, and nothing merges records written in different clones. Tracking them is recommended: the guard does not see shell writes, so an untracked record deleted or overwritten by `rm` or another command cannot be restored. The snapshot's `recordStatus` counts record files that are untracked, ignored, or changed from their committed version. An acceptance whose section has since changed never applies again and needs no cleanup.
 - **Experimental prototype with no stability promise** — its contracts can change freely while it incubates.
 
 <a id="dev-note"></a>

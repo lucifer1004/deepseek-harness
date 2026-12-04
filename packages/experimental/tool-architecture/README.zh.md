@@ -87,11 +87,11 @@ kind: "package-reference"
 
 #### 模型看到什么
 
-worker 看到 `consult_architect(question, scope?, continue?)` 和一段导出为 `WORKER_POLICY` 的指引：在转移职责、修改公共接口或数据格式、引入依赖或模式之前进行咨询，约束具有约束力而未决点没有；每个结果都给出一个咨询，可以用 `continue` 接续它来追问、缩小问题或在超时后重试；当某条约束对本次修改不正确时，带着具体证据调用 `appeal_ruling(rulingId, reason, evidence?)`。申诉结果为 `Appeal <id> filed against Ruling <id>. The Ruling stays binding until the user decides; the decision arrives as a message.`结果文本以 `Ruling <id> (consultation <id>): <summary>` 开头，随后列出带 `path#anchor` 引用的 `Binding constraints:`，以及带原因的 `Unresolved, not binding:`。超时的结果为 `The architect did not answer in time (consultation <id>). No constraints apply yet. To continue, call consult_architect with continue: "<id>"; its next Ruling is <ruling id>. Or proceed with your own judgment.`；未提交即结束的一轮在 `The architect ended without a Ruling` 之后是相同的文本。架构师看到三个架构工具和一段导出为 `ARCHITECT_POLICY` 的指引：不修改代码，只在用户同意后编辑，并为每条要求引用章节。
+worker 看到 `consult_architect(question, scope?, continue?)` 和一段导出为 `WORKER_POLICY` 的指引：在转移职责、修改公共接口或数据格式、引入依赖或模式之前进行咨询，约束具有约束力而未决点没有；每个结果都给出一个咨询，可以用 `continue` 接续它来追问、缩小问题或在超时后重试；当某条约束对本次修改不正确时，带着具体证据调用 `appeal_ruling(rulingId, reason, evidence?)`。申诉结果为 `Appeal <id> filed against Ruling <id>. The Ruling stays binding until the user decides; the decision arrives as a message.`结果文本以 `Ruling <id> (consultation <id>): <summary>` 开头，随后列出带 `path#anchor` 引用的 `Binding constraints:`，以及带原因的 `Unresolved, not binding:`。超时的结果为 `The architect did not answer in time (consultation <id>). No constraints apply yet. To continue, call consult_architect with continue: "<id>"; its next Ruling is <ruling id>. Or proceed with your own judgment.`；未提交即结束的一轮在 `The architect ended without a Ruling` 之后是相同的文本。架构师看到三个架构工具和一段导出为 `ARCHITECT_POLICY` 的指引：不修改代码，只在用户同意后编辑，章节哈希从工具结果中取而不自行计算，不删除或改写裁定、申诉和接受记录，并为每条要求引用章节。
 
 #### Token 影响
 
-worker 指引为每个 worker 请求增加约 220 token，`consult_architect` 与 `appeal_ruling` schema 约 260 token。一次申诉结果约 40 token。一份 Ruling 结果约 20 token 加上其陈述与引用；有修改提议时再加约 40 token 及每条提议的章节与理由，提议文本本身不进入 worker 的上下文。架构师指引为每个架构师请求增加约 200 token，三个 schema 约 400 token；在 dsh 仓库上，`architecture_index` 列出约 2,400 个章节。
+worker 指引为每个 worker 请求增加约 220 token，`consult_architect` 与 `appeal_ruling` schema 约 260 token。一次申诉结果约 40 token。一份 Ruling 结果约 20 token 加上其陈述与引用；有修改提议时再加约 40 token 及每条提议的章节与理由，提议文本本身不进入 worker 的上下文。架构师指引为每个架构师请求增加约 280 token，三个 schema 约 400 token；在 dsh 仓库上，`architecture_index` 列出约 2,400 个章节。
 
 #### KV Cache 影响
 

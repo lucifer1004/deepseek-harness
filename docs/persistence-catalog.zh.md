@@ -6207,7 +6207,7 @@ SHA-256: `0d47a8f3d847243c4488e755ad4cab7a04ac5d4621b9c81865524cf3f4d8536f`
 
 SHA-256: `9beb0a5046d1e107d5fbeff61c1906ddab6c5154864ed1e98aadf4f81045d04d`
 
-来源：[`packages/experimental/architecture/src/index.ts:100`](../packages/experimental/architecture/src/index.ts)
+来源：[`packages/experimental/architecture/src/index.ts:101`](../packages/experimental/architecture/src/index.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|
@@ -6577,7 +6577,7 @@ SHA-256: `da60ed58a8fa23d7aa4920ab5c1f4e3d28109cb0797ef9e5c8b125721b847582`
 
 SHA-256: `d2ed83e0c9b607de1cfa6062c127f3009b9ca7901ef805eebbef2917b38daca8`
 
-来源：[`packages/experimental/architecture/src/index.ts:110`](../packages/experimental/architecture/src/index.ts)
+来源：[`packages/experimental/architecture/src/index.ts:111`](../packages/experimental/architecture/src/index.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|
@@ -7035,7 +7035,7 @@ SHA-256: `3247e566f4340029325b70e4366b56fa9719977f1e39033b769a2ec221ab22a9`
 
 SHA-256: `701b9ab99d3dbf00493980e4280952ad37456b8f9c1e09e58816e21e01261194`
 
-来源：[`packages/experimental/architecture/src/index.ts:105`](../packages/experimental/architecture/src/index.ts)
+来源：[`packages/experimental/architecture/src/index.ts:106`](../packages/experimental/architecture/src/index.ts)
 
 | 属性 | 存在性 | 类型 |
 |---|---|---|

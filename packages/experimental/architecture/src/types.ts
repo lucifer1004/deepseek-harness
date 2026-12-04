@@ -355,6 +355,13 @@ export interface Acceptance {
 /** Version-control state of one architecture file in the primary worktree, relative to its committed version. */
 export type GitFileStatus = 'committed' | 'modified' | 'untracked' | 'ignored'
 
+/** Counts of record files by version-control state other than committed. */
+export interface RecordStatus {
+  readonly untracked: number
+  readonly ignored: number
+  readonly modified: number
+}
+
 /** One file under the local architecture directory. */
 export interface LocalEntry {
   /** Repository-relative path. */
@@ -400,6 +407,12 @@ export interface ArchitectureSnapshot {
   readonly acceptances: readonly Acceptance[]
   /** Files under the local directory other than records this service writes. */
   readonly localEntries: readonly LocalEntry[]
+  /**
+   * How many record files this service writes (Rulings, appeals, and acceptances) are, in the primary worktree, new
+   * to version control, ignored by it, or changed from its committed version. An untracked or ignored record that is
+   * deleted outside the service cannot be restored from version control.
+   */
+  readonly recordStatus: RecordStatus
   /** Record files that could not be read, with the local-directory path and the reason. */
   readonly problems: ReadonlyArray<{ readonly file: string; readonly message: string }>
   /**

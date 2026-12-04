@@ -55,13 +55,14 @@ import type {
   GitFileStatus,
   IndexedSection,
   LocalEntry,
+  RecordStatus,
   RulingId,
   RulingRecord,
   RulingStatus,
   SourcePath,
   VcsKind,
 } from './types.ts'
-import type { VcsFiles } from './vcs.ts'
+import type { ChangedStatus, VcsFiles } from './vcs.ts'
 
 export type * from './types.ts'
 export { ManifestError } from './manifest.ts'
@@ -150,6 +151,13 @@ const EMPTY_REVISION = 'empty'
 const RULINGS_DIRECTORY_PREFIX = `${RULINGS_DIRECTORY}/`
 const APPEALS_DIRECTORY_PREFIX = `${APPEALS_DIRECTORY}/`
 const ACCEPTANCES_FILE_NAME = ACCEPTANCES_FILE
+const NO_RECORD_STATUS: RecordStatus = { untracked: 0, ignored: 0, modified: 0 }
+
+/** Count record files by state; an absent state is committed and unmodified. */
+function countRecordStatus(states: ReadonlyArray<ChangedStatus | undefined>): RecordStatus {
+  const count = (state: ChangedStatus): number => states.filter(entry => entry === state).length
+  return { untracked: count('untracked'), ignored: count('ignored'), modified: count('modified') }
+}
 
 /** Ruling status after each kind of adjudication. */
 const STATUS_AFTER: Readonly<Record<Adjudication['kind'], RulingStatus>> = {
@@ -800,6 +808,7 @@ export class ArchitectureService extends Service {
         appeals: [],
         acceptances: [],
         localEntries: [],
+        recordStatus: NO_RECORD_STATUS,
         problems: [],
         fresh: true,
       }
@@ -814,10 +823,10 @@ export class ArchitectureService extends Service {
     const mainBranch = this.mainBranchOf(root)
     // Every VCS query that needs no listing runs beside the index build, so a snapshot waits for one round of them.
     const globs = this.manifestGlobs(root)
-    const localEntries = await this.localEntries(root)
+    const { entries: localEntries, records: recordFiles } = await this.localFiles(root)
     const pending = [
       files.branches(primary, signal),
-      files.status(root, mainBranch, localEntries, signal),
+      files.status(root, mainBranch, [...localEntries, ...recordFiles], signal),
       globs === undefined ? Promise.resolve(undefined) : files.globStatus(root, mainBranch, globs, signal),
     ] as const
     // A query that rejects while the index builds is awaited below; observing it here keeps it from going unhandled.
@@ -859,6 +868,7 @@ export class ArchitectureService extends Service {
       appeals,
       acceptances: records.acceptances,
       localEntries: localEntries.map((path): LocalEntry => ({ path, status: gitStatus(path) })),
+      recordStatus: countRecordStatus(recordFiles.map(path => localStatus.get(path))),
       problems: records.problems.map(problem => ({ file: posix.join(this.config.localDirectory, problem.file), message: problem.message })),
       fresh: true,
     }
@@ -993,23 +1003,25 @@ export class ArchitectureService extends Service {
   }
 
   /** Files under the local directory other than the records this service owns, as repository-relative paths. */
-  private async localEntries(root: string): Promise<string[]> {
+  /** Files under the local directory, split into the user's entries and the record files this service writes. */
+  private async localFiles(root: string): Promise<{ entries: string[]; records: string[] }> {
     const base = join(root, this.config.localDirectory)
     let names: string[]
     try {
       names = await readdir(base, { recursive: true })
     } catch (error: unknown) {
-      if (isMissing(error)) return []
+      if (isMissing(error)) return { entries: [], records: [] }
       throw error
     }
     const owned = [RULINGS_DIRECTORY_PREFIX, APPEALS_DIRECTORY_PREFIX]
     const entries: string[] = []
+    const records: string[] = []
     for (const name of names.map(entry => entry.split(sep).join(posix.sep)).sort()) {
-      if (name === ACCEPTANCES_FILE_NAME || owned.some(prefix => name.startsWith(prefix))) continue
       if (!(await stat(join(base, name))).isFile()) continue
-      entries.push(posix.join(this.config.localDirectory, name))
+      const record = name === ACCEPTANCES_FILE_NAME || owned.some(prefix => name.startsWith(prefix))
+      ;(record ? records : entries).push(posix.join(this.config.localDirectory, name))
     }
-    return entries
+    return { entries, records }
   }
 
   private async deliver(root: string, appeal: AppealRecord): Promise<void> {

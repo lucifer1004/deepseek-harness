@@ -164,6 +164,7 @@ export function ArchitecturePage(props: ArchitecturePageProps): ReactNode {
                       : (
                         <>
                           <Summary snapshot={snapshot} t={t} />
+                          <RecordStatusNotice snapshot={snapshot} t={t} />
                           {snapshot.hasManifest && (
                             <Overview
                               snapshot={snapshot}
@@ -654,6 +655,22 @@ function AppealCard({ appeal, question, decide, stale, now, t }: {
           )}
       </Fold>
     </li>
+  )
+}
+
+/**
+ * Say when the service's own records are outside version control or have uncommitted changes. Records outside it
+ * cannot be restored after a deletion, which the service cannot prevent from a shell.
+ */
+function RecordStatusNotice({ snapshot, t }: { snapshot: ArchitectureSnapshot; t: Translate }): ReactNode {
+  const { untracked, ignored, modified } = snapshot.recordStatus
+  const outside = untracked + ignored
+  if (outside === 0 && modified === 0) return null
+  return (
+    <div className={css.recordNotice} role="note">
+      {outside > 0 && <p>{t(`records.untracked.${outside === 1 ? 'one' : 'other'}`, { count: String(outside), directory: snapshot.localDirectory })}</p>}
+      {modified > 0 && <p>{counted(t, 'records.modified', modified)}</p>}
+    </div>
   )
 }
 

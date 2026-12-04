@@ -198,6 +198,25 @@ describe('architecture records', () => {
     expect((await ctx.architecture.snapshot(repo)).rulings[0]?.stale).toBe(false)
   })
 
+  it('counts record files by version-control state and keeps them out of the local entries', async () => {
+    const repo = await fixture()
+    const ctx = await boot()
+    await ctx.architecture.recordRuling(repo, record())
+    await ctx.architecture.recordRuling(repo, { ...record(), ruling: { ...record().ruling, id: brandString<RulingId>('ruling-0') } })
+    // Two untracked Rulings beside the user's untracked note.
+    let snapshot = await ctx.architecture.snapshot(repo)
+    expect(snapshot.recordStatus).toEqual({ untracked: 2, ignored: 0, modified: 0 })
+    expect(snapshot.localEntries.map(entry => entry.path)).toEqual(['.architecture/notes/idea.md'])
+    // One committed, then changed on disk; the other ignored.
+    git(repo, 'add', '.architecture/rulings/ruling-1.json')
+    git(repo, 'commit', '-q', '-m', 'record')
+    await writeFile(join(repo, '.gitignore'), '.architecture/rulings/ruling-0.json\n')
+    const file = join(repo, '.architecture', 'rulings', 'ruling-1.json')
+    await writeFile(file, (await readFile(file, 'utf8')).replace('"r1"', '"r2"'))
+    snapshot = await ctx.architecture.snapshot(repo)
+    expect(snapshot.recordStatus).toEqual({ untracked: 0, ignored: 1, modified: 1 })
+  })
+
   it('reports an empty snapshot for a repository without a manifest or local directory', async () => {
     const repo = await scratch()
     git(repo, 'init', '-q', '-b', 'main')
@@ -208,8 +227,15 @@ describe('architecture records', () => {
     const snapshot = await ctx.architecture.snapshot(repo)
     expect(changes).toEqual([])
     expect(snapshot).toMatchObject({ hasManifest: false, revision: 'empty', index: { sources: [], sections: [] }, localEntries: [] })
+    expect(snapshot.recordStatus).toEqual({ untracked: 0, ignored: 0, modified: 0 })
     const outside = await scratch()
-    expect(await ctx.architecture.snapshot(outside)).toMatchObject({ root: outside, unsupported: { kind: 'no-repository' }, hasManifest: false, rulings: [] })
+    expect(await ctx.architecture.snapshot(outside)).toMatchObject({
+      root: outside,
+      unsupported: { kind: 'no-repository' },
+      hasManifest: false,
+      rulings: [],
+      recordStatus: { untracked: 0, ignored: 0, modified: 0 },
+    })
     expect(await ctx.architecture.snapshot(outside)).not.toHaveProperty('vcs')
   })
 

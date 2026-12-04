@@ -65,6 +65,21 @@
   flex: none;
 }
 
+/* Records outside version control: an in-place warning above the overview, in the amber of the attention figures. */
+.recordNotice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary) 45%, var(--dsw-alias-border-l3));
+  border-radius: var(--dsw-radius-xl);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.recordNotice p {
+  margin: 0;
+}
+
 /* The kept snapshot is on screen while a fresh one is read. */
 .refreshing {
   display: inline-flex;
